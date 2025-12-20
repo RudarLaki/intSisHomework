@@ -1,5 +1,7 @@
 import pygame
 import config
+import time
+
 
 from core.map_loader import load_map
 from core.grid import Grid
@@ -68,7 +70,20 @@ class Game:
         self._step_num = 1
 
     def compute_path(self) -> Path:
+
+        # if self.agent.name != "BranchAndBound":
+        #     start_time = time.perf_counter()
+        #     p = self.agent.find_path_rec(self.grid, self.start, self.goal)
+        #     end_time = time.perf_counter()
+        #     print(f"Time for recursive call: {end_time - start_time:.6f} seconds")
+        # else:
+        #     print("No recursive call!")
+
+        start_time = time.perf_counter()
         p = self.agent.find_path(self.grid, self.start, self.goal)
+        end_time = time.perf_counter()
+        print(f"Time for iterative call: {end_time - start_time:.6f} seconds")
+
         if not p.nodes:
             raise ValueError("Agent returned empty path (goal unreachable or bug).")
         p.validate_adjacent_4(self.grid.rows, self.grid.cols)
@@ -81,7 +96,9 @@ class Game:
 
     def run(self) -> None:
         # compute path once
+       
         path = self.compute_path()
+        
         self._path = path.nodes[:]  # list[(r,c)]
         print(f"Agent: {self.agent.name}")
         print("Path:", ", ".join(str(p) for p in self._path))
